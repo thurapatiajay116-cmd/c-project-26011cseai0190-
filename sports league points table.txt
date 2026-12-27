@@ -1,0 +1,200 @@
+#include <stdio.h>
+#include <string.h>
+
+char teams[20][30];
+int wins[20], draws[20], losses[20], points[20];
+int teamCount = 0;
+
+void addTeam()
+{
+    if (teamCount >= 20)
+    {
+        printf("Team limit reached!\n");
+        return;
+    }
+
+    printf("Enter team name: ");
+    scanf(" %29[^\n]", teams[teamCount]);
+
+    wins[teamCount] = 0;
+    draws[teamCount] = 0;
+    losses[teamCount] = 0;
+    points[teamCount] = 0;
+
+    teamCount++;
+
+    printf("Team added successfully!\n");
+}
+
+int findTeam(char name[])
+{
+    for (int i = 0; i < teamCount; i++)
+    {
+        if (strcmp(teams[i], name) == 0)
+            return i;
+    }
+    return -1;
+}
+
+void recordMatch()
+{
+    char team1[30], team2[30];
+    int result;
+
+    printf("Enter first team name: ");
+    scanf(" %29[^\n]", team1);
+
+    printf("Enter second team name: ");
+    scanf(" %29[^\n]", team2);
+
+    int a = findTeam(team1);
+    int b = findTeam(team2);
+
+    if (a == -1 || b == -1)
+    {
+        printf("Team not found!\n");
+        return;
+    }
+
+    if (a == b)
+    {
+        printf("A team cannot play against itself!\n");
+        return;
+    }
+
+    printf("Enter match result:\n");
+    printf("1. Team 1 Wins\n");
+    printf("2. Team 2 Wins\n");
+    printf("3. Draw\n");
+    printf("Choice: ");
+    scanf("%d", &result);
+
+    if (result < 1 || result > 3)
+    {
+        printf("Invalid result!\n");
+        return;
+    }
+
+    if (result == 1)
+    {
+        wins[a]++;
+        losses[b]++;
+    }
+    else if (result == 2)
+    {
+        wins[b]++;
+        losses[a]++;
+    }
+    else
+    {
+        draws[a]++;
+        draws[b]++;
+    }
+
+    points[a] = wins[a] * 3 + draws[a];
+    points[b] = wins[b] * 3 + draws[b];
+
+    printf("Match recorded successfully!\n");
+}
+
+void sortTable()
+{
+    char tempName[30];
+    int temp;
+
+    for (int i = 0; i < teamCount - 1; i++)
+    {
+        for (int j = i + 1; j < teamCount; j++)
+        {
+            if (points[i] < points[j])
+            {
+                strcpy(tempName, teams[i]);
+                strcpy(teams[i], teams[j]);
+                strcpy(teams[j], tempName);
+
+                temp = wins[i];
+                wins[i] = wins[j];
+                wins[j] = temp;
+
+                temp = draws[i];
+                draws[i] = draws[j];
+                draws[j] = temp;
+
+                temp = losses[i];
+                losses[i] = losses[j];
+                losses[j] = temp;
+
+                temp = points[i];
+                points[i] = points[j];
+                points[j] = temp;
+            }
+        }
+    }
+}
+
+void displayTable()
+{
+    sortTable();
+
+    printf("\n========== SPORTS LEAGUE POINTS TABLE ==========\n");
+
+    printf("%-15s %-6s %-6s %-6s %-8s %-8s\n",
+           "Team", "Wins", "Draws", "Losses",
+           "Played", "Points");
+
+    for (int i = 0; i < teamCount; i++)
+    {
+        int played = wins[i] + draws[i] + losses[i];
+
+        printf("%-15s %-6d %-6d %-6d %-8d %-8d\n",
+               teams[i], wins[i], draws[i],
+               losses[i], played, points[i]);
+    }
+}
+
+int main()
+{
+    int choice;
+
+    do
+    {
+        printf("\n===== SPORTS LEAGUE MENU =====\n");
+        printf("1. Add Team\n");
+        printf("2. Record Match Result\n");
+        printf("3. Display Points Table\n");
+        printf("4. Exit\n");
+
+        printf("Enter your choice: ");
+
+        if (scanf("%d", &choice) != 1)
+        {
+            printf("Invalid input!\n");
+            return 1;
+        }
+
+        switch (choice)
+        {
+            case 1:
+                addTeam();
+                break;
+
+            case 2:
+                recordMatch();
+                break;
+
+            case 3:
+                displayTable();
+                break;
+
+            case 4:
+                printf("Exiting program...\n");
+                break;
+
+            default:
+                printf("Invalid choice!\n");
+        }
+
+    } while (choice != 4);
+
+    return 0;
+}
